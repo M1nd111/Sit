@@ -1,0 +1,33 @@
+{% macro stats_table(title, items) %}
+<div class="card mb-4 shadow-sm">
+    <h3 class="card-header bg-primary text-white">{{ title }}</h3>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>Группа</th>
+                    <th>Пользователей</th>
+                    <th>Купили</th>
+                    <th>Конверсия</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td><strong>{{ item }}</strong></td>
+                    <td>{{ item.total_users }}</td>
+                    <td>{{ item.buyers }}</td>
+                    <td>
+                        {% if item.total_users > 0 %}
+                            <span class="badge bg-success fs-6">
+                                {{ (item.buyers / item.total_users * 100)|round(1) }}%
+                            </span>
+                        {% else %}0%{% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endmacro %}

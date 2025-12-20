@@ -1,0 +1,129 @@
+{% extends "ads_app/base.html" %}
+
+{% block content %}
+<h1 class="mb-5 text-center">Анализ зимних еды и напитков 2025</h1>
+
+<!-- Графики -->
+<div class="row mb-5">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h4>Популярность по типу продукта</h4>
+            </div>
+            <div class="card-body">
+                <canvas id="chartCategory"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header bg-success text-white">
+                <h4>Популярность по стране происхождения</h4>
+            </div>
+            <div class="card-body">
+                <canvas id="chartCountry"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Таблицы (оставляем как были, только заголовки) -->
+<div class="card mb-5 shadow">
+    <h3 class="card-header bg-primary text-white">По типу продукта</h3>
+    <div class="table-responsive">
+        <table class="table table-striped table-hover mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>Продукт</th>
+                    <th>Количество</th>
+                    <th>Средняя цена (USD)</th>
+                    <th>Средняя популярность</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in age_stats %}
+                <tr>
+                    <td><strong>{{ item }}</strong></td>
+                    <td>{{ item.count }}</td>
+                    <td>{{ item.avg_price|floatformat:2 }}</td>
+                    <td><span class="badge bg-success fs-5">{{ item.avg_popularity|floatformat:1 }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card mb-5 shadow">
+    <h3 class="card-header bg-success text-white">По стране происхождения</h3>
+    <div class="table-responsive">
+        <table class="table table-striped table-hover mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>Страна</th>
+                    <th>Количество</th>
+                    <th>Средняя цена (USD)</th>
+                    <th>Средняя популярность</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in salary_stats %}
+                <tr>
+                    <td><strong>{{ item }}</strong></td>
+                    <td>{{ item.count }}</td>
+                    <td>{{ item.avg_price|floatformat:2 }}</td>
+                    <td><span class="badge bg-success fs-5">{{ item.avg_popularity|floatformat:1 }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="alert alert-success text-center fs-3">
+    <strong>Анализ зимних продуктов завершён! ☕❄️</strong>
+</div>
+
+<!-- Скрипт для графиков -->
+<script>
+    const ctx1 = document.getElementById('chartCategory').getContext('2d');
+    new Chart(ctx1, {
+        type: 'bar',
+        data: {
+            labels: [{% for item in age_stats %}"{{ item }}"{% if not forloop.last %}, {% endif %}{% endfor %}],
+            datasets: [{
+                label: 'Средняя популярность',
+                data: [{% for item in age_stats %}{{ item.avg_popularity|floatformat:1 }}{% if not forloop.last %}, {% endif %}{% endfor %}],
+                backgroundColor: 'rgba(54, 162, 235, 0.7)',
+                borderColor: 'rgba(54, 162, 235, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            scales: { x: { beginAtZero: true, max: 10 } },
+            plugins: { legend: { display: false } }
+        }
+    });
+
+    const ctx2 = document.getElementById('chartCountry').getContext('2d');
+    new Chart(ctx2, {
+        type: 'bar',
+        data: {
+            labels: [{% for item in salary_stats %}"{{ item }}"{% if not forloop.last %}, {% endif %}{% endfor %}],
+            datasets: [{
+                label: 'Средняя популярность',
+                data: [{% for item in salary_stats %}{{ item.avg_popularity|floatformat:1 }}{% if not forloop.last %}, {% endif %}{% endfor %}],
+                backgroundColor: 'rgba(75, 192, 192, 0.7)',
+                borderColor: 'rgba(75, 192, 192, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            scales: { x: { beginAtZero: true, max: 10 } },
+            plugins: { legend: { display: false } }
+        }
+    });
+</script>
+{% endblock %}
